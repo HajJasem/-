@@ -1,0 +1,68 @@
+from rubpy import Client, handlers, Message
+
+# یک کلاینت بساز (به جای "my_bot" یه اسم دلخواه بذار)
+bot = Client("my_bot")
+
+# وقتی کسی به ربات پیام میده
+@bot.on(handlers.MessageUpdates)
+async def update(message: Message):
+    text = message.text
+    if text:
+        if text == "سلام":
+            await message.reply("سلام! من یه ربات ساده روبیکا هستم 🤖")
+        elif text == "خداحافظ":
+            await message.reply("موفق باشی 👋")
+        else:
+            await message.reply("من فقط جواب سلام و خداحافظ رو میدم 😉")
+
+# اجرا کن
+bot.run()
+
+from rubpy import Client, handlers, Message
+import asyncio
+
+# یک کلاینت بساز (اسم دلخواه بذار)
+bot = Client("rubika_bot")
+
+# --- خوشامدگویی در گروه ---
+@bot.on(handlers.JoinGroup)
+async def join_group(update: Message):
+    user = update.author
+    await update.reply(f"خوش اومدی {user.first_name} 🌹")
+
+# --- جواب به پیام‌ها ---
+@bot.on(handlers.MessageUpdates)
+async def messages(update: Message):
+    text = update.text
+    if not text:
+        return
+    
+    # دستورات ساده
+    if text == "سلام":
+        await update.reply("سلام رفیق 👋")
+    elif text == "خداحافظ":
+        await update.reply("موفق باشی 🍀")
+    elif text == "!help":
+        await update.reply("📌 دستورات:\nسلام\nخداحافظ\n!info\n!kick @user")
+    elif text == "!info":
+        chat = await bot.get_chat(update.object_guid)
+        await update.reply(f"📍 نام گروه: {chat.title}\n👥 اعضا: {chat.members_count}")
+    
+    # کیک کردن (فقط ادمین بتونه)
+    elif text.startswith("!kick"):
+        if update.author.is_admin:
+            try:
+                user = text.split(" ")[1].replace("@", "")
+                members = await bot.get_chat_members(update.object_guid)
+                for m in members.in_chat_members:
+                    if m.username == user:
+                        await bot.ban_member(update.object_guid, m.member_guid)
+                        await update.reply(f"🚫 کاربر @{user} از گروه حذف شد.")
+                        break
+            except Exception as e:
+                await update.reply(f"خطا: {e}")
+        else:
+            await update.reply("فقط ادمین‌ها می‌تونن کاربر حذف کنن ❌")
+
+# --- اجرای ربات ---
+bot.run()
